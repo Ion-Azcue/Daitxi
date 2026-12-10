@@ -167,7 +167,8 @@ const COL=['#b3122e','#c9861b','#2c5aa0','#8e1430','#b3122e','#a8326e'];
 const ROWS=[[24],[7,18],[3,12,20],[9,1,15,5],[22,14,2,17,11],[8,23,6,19,10,13]],TRUNK=[21,4,16];
 const $=id=>document.getElementById(id),grid=$('grid');
 let opened=new Set(),cheat=false;
-try{opened=new Set(JSON.parse(localStorage.getItem('adv-open')||'[]'));cheat=localStorage.getItem('adv-cheat')==='1'}catch(e){}
+const PRE=[1,2,3,4,5];
+try{const st=localStorage.getItem('adv-open');opened=new Set(st?JSON.parse(st):PRE);cheat=localStorage.getItem('adv-cheat')==='1'}catch(e){opened=new Set(PRE)}
 const save=()=>{try{localStorage.setItem('adv-open',JSON.stringify([...opened]));localStorage.setItem('adv-cheat',cheat?'1':'0')}catch(e){}};
 const now=new Date(),today=now.getMonth()===11?now.getDate():0;
 const can=d=>cheat||d<=today;
