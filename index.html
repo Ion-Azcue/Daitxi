@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El calendario de adviento de Daitxi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;900&display=swap">
+<style>
+/* VOICE: festivo, cálido, un poco de magia infantil.
+   IDEA: el armarito de adviento de madera pintada con puertas numeradas, en una noche nevada.
+   PICTURE: la propia rejilla de 24 puertas; al abrir, un dulce ilustrado sale entre rayos de luz.
+   COLOUR and TYPE: verde abeto profundo, rojo arándano, oro de vela; Mountains of Christmas + Nunito.
+   LAYOUT: título modesto arriba, armario a todo el ancho, controles mínimos al pie. */
+:root{color-scheme:dark;--bg:#0c2a21;--bg2:#06180f;--red:#b3122e;--red2:#7d0b1f;--gold:#f2c14e;--cream:#fff4dc;--ink:#fff4dc;--wood:#5a2e17}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;
+  background:radial-gradient(120% 80% at 50% 0%,#1a4a3a 0%,var(--bg) 45%,var(--bg2) 100%)}
+#snow,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#snow{z-index:0}#fx{z-index:40}
+header{position:relative;z-index:1;text-align:center;padding:clamp(20px,4vw,44px) 16px 8px}
+h1{font:700 clamp(36px,7vw,64px)/1.05 "Mountains of Christmas",cursive;margin:0;color:var(--gold);text-wrap:balance;
+  text-shadow:0 2px 0 #7a4b00,0 0 24px rgba(242,193,78,.35)}
+.sub{margin:6px auto 0;max-width:36em;opacity:.85}
+main{position:relative;z-index:1;padding:12px max(4vw,12px) 32px;max-width:1240px;margin:0 auto}
+.tree{position:relative;padding-bottom:calc(var(--s)*1.1)!important;--s:min(92px,calc((100vw - 24px)/7.4));--g:calc(var(--s)*.1);display:flex;flex-direction:column;align-items:center;padding-top:8px}
+.star{position:relative;z-index:3;width:calc(var(--s)*1.15);margin-bottom:calc(var(--s)*-.3);filter:drop-shadow(0 0 14px rgba(242,193,78,.8));animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{50%{filter:drop-shadow(0 0 26px rgba(255,230,140,1));transform:scale(1.06)}}
+.fol{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--g);margin-top:calc(var(--s)*.7)}
+.leaf{position:absolute;z-index:0;top:calc(var(--s)*-.75);bottom:calc(var(--s)*-.4);left:calc(var(--s)*-.5);right:calc(var(--s)*-.5);width:calc(100% + var(--s));height:calc(100% + var(--s)*1.15);overflow:visible;filter:drop-shadow(0 18px 24px rgba(0,0,0,.45))}
+.olz{position:absolute;z-index:2;bottom:0;left:calc(50% + var(--s)*1.85);height:calc(var(--s)*2.7);width:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4));transform-origin:50% 100%}
+.olz .wave{transform-origin:110px 108px;animation:wave 1.8s ease-in-out infinite}
+@keyframes wave{50%{transform:rotate(-18deg)}}
+.olz .smk circle{animation:smoke 2.6s ease-out infinite;opacity:0}.olz .smk circle:nth-child(2){animation-delay:.9s}.olz .smk circle:nth-child(3){animation-delay:1.8s}
+@keyframes smoke{0%{opacity:.7;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(-8px,-34px) scale(1.6)}}
+.olz.cheer{animation:hop .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{30%{transform:translateY(-22%) rotate(-4deg)}55%{transform:translateY(0) scaleY(.92)}75%{transform:translateY(-8%) rotate(3deg)}}
+@media(min-width:1260px){.tree{padding-bottom:8px!important}.olz{left:calc(50% + var(--s)*3.9);height:calc(var(--s)*3.6)}}
+.row{position:relative;z-index:1;display:flex;gap:var(--g)}
+.trunk{z-index:0;margin-top:calc(var(--s)*.4);padding:var(--g) calc(var(--g)*1.4) calc(var(--g)*2.4);border-radius:0 0 12px 12px;
+  background:linear-gradient(90deg,#3b1d0e,#6b3a1e 45%,#4a2512);box-shadow:0 14px 24px rgba(0,0,0,.4)}
+.cell{position:relative;width:var(--s);height:var(--s);perspective:700px;border-radius:12px;background:radial-gradient(circle at 50% 45%,#ffe9a8 0%,#d9932c 55%,#3b1a0a 100%);
+  box-shadow:inset 0 4px 14px rgba(0,0,0,.6)}
+.cell .in{position:absolute;inset:0;display:grid;place-items:center;padding:8%}
+.cell .in svg{width:min(78%,110px);height:auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.door{all:unset;position:absolute;inset:0;border-radius:12px;cursor:pointer;transform-origin:left center;
+  transition:transform .9s cubic-bezier(.3,1.4,.5,1),box-shadow .3s;transform-style:preserve-3d;
+  display:grid;place-items:center;background:var(--c,#b3122e);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),inset 0 -8px 0 rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.35)}
+.door::before{content:"";position:absolute;inset:calc(var(--s)*.08);border-radius:8px;border:2px dashed rgba(255,244,220,.35);pointer-events:none}
+.door::after{content:"";position:absolute;right:calc(var(--s)*.09);top:50%;width:calc(var(--s)*.09);height:calc(var(--s)*.09);margin-top:calc(var(--s)*-.045);border-radius:50%;
+  background:var(--gold);box-shadow:0 1px 0 #7a4b00}
+.door .n{font:700 calc(var(--s)*.5)/1 "Mountains of Christmas",cursive;color:var(--cream);text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.door:hover{box-shadow:inset 0 0 0 3px rgba(255,255,255,.3),inset 0 -8px 0 rgba(0,0,0,.18),0 0 0 3px var(--gold),0 8px 18px rgba(0,0,0,.4)}
+.door:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.cell.today .door{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:inset 0 0 0 3px rgba(255,255,255,.3),0 0 0 3px var(--gold),0 0 26px 6px rgba(242,193,78,.6)}}
+.cell.locked .door{filter:saturate(.55) brightness(.8)}
+.cell.open .door{transform:rotateY(-112deg);box-shadow:0 4px 10px rgba(0,0,0,.35);pointer-events:auto}
+.cell.rumble .door{animation:rumble .55s linear}
+@keyframes rumble{0%,100%{transform:none}10%{transform:translate(-2px,1px) rotate(-1.5deg)}20%{transform:translate(2px,-1px) rotate(1.5deg)}
+  30%{transform:translate(-3px,0) rotate(-2deg)}40%{transform:translate(3px,1px) rotate(2deg)}50%{transform:translate(-3px,-1px) rotate(-2.5deg)}
+  60%{transform:translate(3px,0) rotate(2.5deg)}70%{transform:translate(-2px,1px) rotate(-2deg)}80%{transform:translate(2px,-1px) rotate(1deg) scale(1.04)}90%{transform:scale(1.07)}}
+.cell.nope .door{animation:nope .4s}
+@keyframes nope{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-top:18px}
+.count{font-weight:700}.count b{color:var(--gold);font-size:20px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:700 15px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid rgba(255,244,220,.35);
+  background:transparent;color:var(--cream);cursor:pointer}
+.btn:hover{border-color:var(--gold);color:var(--gold)}.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:50;transform:translate(-50%,calc(100% + 40px));background:var(--cream);color:#3b1a0a;
+  font-weight:700;padding:12px 20px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .35s cubic-bezier(.3,1.5,.5,1);max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.ov{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:rgba(3,14,9,.78);
+  opacity:0;pointer-events:none;transition:opacity .3s}
+.ov.show{opacity:1;pointer-events:auto}
+.card{position:relative;width:min(420px,100%);text-align:center;padding:28px 22px 24px}
+.rays{position:absolute;left:50%;top:38%;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(rgba(242,193,78,.28) 0 9deg,transparent 9deg 22deg);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);
+  animation:spin 14s linear infinite;transform:scale(0)}
+.ov.show .rays{transform:scale(1);transition:transform .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes spin{to{rotate:360deg}}
+.prize{position:relative;width:clamp(180px,52vw,240px);margin:0 auto;aspect-ratio:1;display:grid;place-items:center}
+.prize::before{content:"";position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.9),rgba(242,193,78,0) 70%)}
+.prize svg{position:relative;width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));transform:scale(0) rotate(-30deg)}
+.ov.show .prize svg{animation:pop .9s .15s cubic-bezier(.2,1.6,.4,1) forwards,float 3s 1.1s ease-in-out infinite}
+@keyframes pop{to{transform:scale(1) rotate(0)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(4deg)}}
+.day{position:relative;margin:6px 0 0;font-weight:900;letter-spacing:.02em;color:var(--gold)}
+.card h2{position:relative;margin:2px 0 6px;font:700 clamp(32px,7vw,44px)/1.05 "Mountains of Christmas",cursive;color:var(--cream);text-wrap:balance}
+.card p{position:relative;margin:0 auto 18px;max-width:26em;opacity:.9}
+.card .go{position:relative;background:var(--red);border-color:var(--red);font-size:17px;padding:0 28px;box-shadow:0 6px 0 var(--red2)}
+.card .go:hover{color:var(--cream);background:#cc1838}
+.card h2,.card p,.card .day,.card .go{opacity:0;transform:translateY(14px)}
+.ov.show .card h2,.ov.show .card p,.ov.show .card .day,.ov.show .card .go{opacity:1;transform:none;transition:all .5s .55s}
+.ov.show .card .go{transition-delay:.8s}
+@media(max-width:600px){.bar{justify-content:center}.door::before{border-width:1px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.ov.show .prize svg{transform:none}.rays{transform:scale(1)}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<header>
+  <h1>El calendario de adviento de Daitxi</h1>
+</header>
+<main>
+  <div class="tree" id="grid"></div>
+  <div class="bar">
+    <div class="count" id="count"></div>
+    <div class="ctl">
+      <label class="chk"><input type="checkbox" id="cheat"> Abrir sin esperar</label>
+      <button class="btn" id="reset" type="button">Cerrar todas las puertas</button>
+    </div>
+  </div>
+</main>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="pname">
+  <div class="card">
+    <div class="rays"></div>
+    <div class="prize" id="pimg"></div>
+    <div class="day" id="pday"></div>
+    <h2 id="pname"></h2>
+    <p id="pdesc"></p>
+    <button class="btn go" id="close" type="button">¡A por él!</button>
+  </div>
+</div>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const S={
+gummy:(a,b)=>`<svg viewBox="0 0 100 100"><g opacity=".92"><path d="M30 92c-10 0-12-12-4-15-6-4-6-14 0-18-4-7-2-17 6-20a14 14 0 1 1 36 0c8 3 10 13 6 20 6 4 6 14 0 18 8 3 6 15-4 15-6 0-9-4-10-7h-20c-1 3-4 7-10 7z" fill="${a}" transform="translate(-6 0) scale(.62) translate(-6 50)"/><path d="M30 92c-10 0-12-12-4-15-6-4-6-14 0-18-4-7-2-17 6-20a14 14 0 1 1 36 0c8 3 10 13 6 20 6 4 6 14 0 18 8 3 6 15-4 15-6 0-9-4-10-7h-20c-1 3-4 7-10 7z" fill="${b}" transform="translate(50 6) scale(.62) translate(10 50) rotate(12 50 50)"/></g><g><circle cx="35" cy="20" r="9" fill="${a}"/><circle cx="65" cy="20" r="9" fill="${a}"/><circle cx="50" cy="32" r="18" fill="${a}"/><ellipse cx="50" cy="66" rx="22" ry="24" fill="${a}"/><circle cx="26" cy="54" r="8" fill="${a}"/><circle cx="74" cy="54" r="8" fill="${a}"/><circle cx="34" cy="86" r="10" fill="${a}"/><circle cx="66" cy="86" r="10" fill="${a}"/><ellipse cx="50" cy="38" rx="7" ry="5" fill="#000" opacity=".12"/><ellipse cx="42" cy="58" rx="6" ry="12" fill="#fff" opacity=".35"/><ellipse cx="44" cy="24" rx="6" ry="3" fill="#fff" opacity=".45"/></g></svg>`,
+choc:(a,b)=>`<svg viewBox="0 0 100 100"><g transform="rotate(-12 50 50)"><rect x="16" y="10" width="60" height="82" rx="4" fill="${a}"/><g fill="#000" opacity=".25">${[0,1,2,3].map(r=>[0,1].map(c=>`<rect x="${21+c*28}" y="${15+r*19}" width="22" height="14" rx="2"/>`).join('')).join('')}</g><g fill="#fff" opacity=".12">${[0,1,2,3].map(r=>[0,1].map(c=>`<rect x="${21+c*28}" y="${15+r*19}" width="22" height="3" rx="1"/>`).join('')).join('')}</g><path d="M12 60h68v36H12z" fill="${b}"/><path d="M12 60l6 4 6-4 6 4 6-4 6 4 6-4 6 4 6-4 6 4 6-4 6 4" fill="none" stroke="${b}" stroke-width="5"/><rect x="12" y="72" width="68" height="12" fill="#c9a227"/><text x="46" y="81" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="9" fill="#2b1206">85% CACAO</text></g></svg>`,
+werthers:(a,b)=>`<svg viewBox="0 0 100 100"><path d="M26 50 6 30l4 14-6 6 6 6-4 14z" fill="${b}" opacity=".85"/><path d="M74 50l20-20-4 14 6 6-6 6 4 14z" fill="${b}" opacity=".85"/><path d="M10 34l14 16M10 66l14-16M90 34 76 50M90 66 76 50" stroke="#fff" stroke-width="1.5" opacity=".5"/><ellipse cx="50" cy="50" rx="28" ry="24" fill="${b}" opacity=".55"/><ellipse cx="50" cy="51" rx="21" ry="17" fill="${a}"/><ellipse cx="50" cy="53" rx="21" ry="15" fill="#000" opacity=".12"/><ellipse cx="43" cy="44" rx="8" ry="4" fill="#fff" opacity=".55"/><path d="M28 34q22-10 44 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".6"/></svg>`,
+coffee:(a,b)=>`<svg viewBox="0 0 100 100"><g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".6"><path d="M38 24q-6-7 0-13t0-11"/><path d="M52 24q-6-7 0-13t0-11"/><path d="M66 24q-6-7 0-13t0-11"/></g><ellipse cx="50" cy="88" rx="44" ry="9" fill="#e9e2d6"/><ellipse cx="50" cy="86" rx="30" ry="5" fill="#000" opacity=".1"/><path d="M76 42a13 13 0 0 1 0 26h-6v-7h6a6 6 0 0 0 0-12h-6v-7z" fill="${a}"/><path d="M18 34h60l-6 44a8 8 0 0 1-8 7H32a8 8 0 0 1-8-7z" fill="${a}"/><path d="M24 40h52" stroke="#000" opacity=".08" stroke-width="2"/><ellipse cx="48" cy="34" rx="30" ry="8" fill="${b}"/><ellipse cx="48" cy="34" rx="25" ry="5.5" fill="#f3e3c6"/><path d="M48 30c-4-3-9 0-5 4l5 3 5-3c4-4-1-7-5-4z" fill="${b}"/><path d="M30 46v26" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/></svg>`};
+const K={g:['gummy','Gominolas Haribo'],c:['choc','Chocolate negro'],w:['werthers',"Caramelos Werther's Original"],f:['coffee','Café con leche']};
+const P=[
+['g','#ff3b4f','#ffd23f','Un puñado de ositos para empezar diciembre con buen pie.'],
+['f','#fff4dc','#b97a45','Calentito, con espuma. Para las mañanas de frío.'],
+['c','#3b1d10','#7d0b1f','Una onza bien amarga. Sin prisa.'],
+['w','#d98a1f','#f2c14e','El caramelo de mantequilla de toda la vida.'],
+['g','#3ec46d','#ff8a00','Verdes y naranjas, que son las que siempre sobran. Hoy no.'],
+['c','#2e160b','#1f6b47','Dos onzas, que ya llevamos una semana.'],
+['f','#e63950','#c4874f','En taza roja, que es Navidad.'],
+['w','#c97a12','#ffd98a','Uno en el bolsillo para la tarde.'],
+['g','#ffd23f','#ff3b4f','Ositos amarillos, los más felices de la bolsa.'],
+['f','#1f6b47','#b97a45','Con un poco de canela por encima.'],
+['c','#3b1d10','#c9a227','Chocolate negro con todo su envoltorio dorado.'],
+['w','#d98a1f','#e8c06a','Desenvuélvelo despacio, que cruja el papel.'],
+['g','#ff8a00','#3ec46d','Mitad de calendario: bolsa entera.'],
+['f','#fff4dc','#9c6235','Café con leche y una charla larga.'],
+['c','#2e160b','#b3122e','Negro, intenso y sin compartir.'],
+['w','#c97a12','#f2c14e','Dulce de mantequilla para un día gris.'],
+['g','#b3122e','#ffd23f','Rojos, como los jerséis navideños.'],
+['f','#e63950','#c4874f','Para entrar en calor después de pasear.'],
+['c','#3b1d10','#1f6b47','La tableta empieza a menguar.'],
+['w','#d98a1f','#ffd98a','Caramelo dorado, que ya brillan las luces.'],
+['g','#3ec46d','#ff3b4f','Verdes y rojos: los colores del día.'],
+['f','#1f6b47','#b97a45','El café de antes de envolver regalos.'],
+['c','#2e160b','#c9a227','Último chocolate antes de Nochebuena.'],
+['w','#c97a12','#f2c14e','El premio final, como lo daban los abuelos. ¡Feliz Navidad!']].map(([k,a,b,t],i)=>[i+1,K[k][0],a,b,K[k][1],t]);
+const COL=['#b3122e','#c9861b','#2c5aa0','#8e1430','#b3122e','#a8326e'];
+const ROWS=[[24],[7,18],[3,12,20],[9,1,15,5],[22,14,2,17,11],[8,23,6,19,10,13]],TRUNK=[21,4,16];
+const $=id=>document.getElementById(id),grid=$('grid');
+let opened=new Set(),cheat=false;
+try{opened=new Set(JSON.parse(localStorage.getItem('adv-open')||'[]'));cheat=localStorage.getItem('adv-cheat')==='1'}catch(e){}
+const save=()=>{try{localStorage.setItem('adv-open',JSON.stringify([...opened]));localStorage.setItem('adv-cheat',cheat?'1':'0')}catch(e){}};
+const now=new Date(),today=now.getMonth()===11?now.getDate():0;
+const can=d=>cheat||d<=today;
+const cell=d=>{const p=P[d-1];return `<div class="cell" data-d="${d}"><div class="in">${S[p[1]](p[2],p[3])}</div>
+<button class="door" style="--c:${d===24?'#c9861b':COL[d%6]}" aria-label="Día ${d}"><span class="n">${d}</span></button></div>`};
+grid.innerHTML=`<svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4l13 29 31 3-23 21 7 31-28-16-28 16 7-31L6 36l31-3z" fill="#f2c14e" stroke="#fff2b8" stroke-width="4" stroke-linejoin="round"/><path d="M50 22l6 14 15 1-11 10 3 15-13-8-13 8 3-15-11-10 15-1z" fill="#fff6cf"/></svg>
+<div class="fol"><svg class="leaf" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#0f4a2e"/><stop offset=".5" stop-color="#1f7a48"/><stop offset="1" stop-color="#0d3f27"/></linearGradient></defs>
+<path d="M50 0 62 18 58 19 76 44 71 45 88 72 82 73 100 100H0L18 73 12 72 29 45 24 44 42 19 38 18Z" fill="url(#lg)"/>
+<path d="M50 0 62 18 58 19 76 44 71 45 88 72 82 73 100 100H50Z" fill="#000" opacity=".12"/>
+<g fill="none" stroke="#f2c14e" stroke-linecap="round" opacity=".7" vector-effect="non-scaling-stroke"><path d="M40 22Q52 28 62 20" style="stroke-width:2px"/><path d="M28 47Q55 58 74 44" style="stroke-width:2px"/><path d="M15 75Q50 90 86 72" style="stroke-width:2px"/></g>
+</svg>${ROWS.map(r=>`<div class="row">${r.map(cell).join('')}</div>`).join('')}</div>
+<div class="row trunk">${TRUNK.map(cell).join('')}</div><svg class="olz" id="olz" viewBox="0 0 150 200" aria-label="Olentzero">
+<ellipse cx="72" cy="195" rx="64" ry="5" fill="#000" opacity=".3"/>
+<rect x="14" y="104" width="20" height="18" rx="2" fill="#b3122e"/><path d="M24 104v18M14 113h20" stroke="#f2c14e" stroke-width="3"/>
+<rect x="30" y="110" width="16" height="14" rx="2" fill="#2c5aa0"/><path d="M38 110v14" stroke="#fff" stroke-width="3"/>
+<path d="M8 192c-7-30 2-62 20-70l-2-8 12 3 10-5-1 10c18 10 22 42 16 70z" fill="#a87a4a"/><path d="M14 150q12 6 28 0M12 170q16 6 34 0" stroke="#7a5530" stroke-width="2" fill="none"/>
+<rect x="54" y="148" width="18" height="40" rx="7" fill="#26263c"/><rect x="82" y="148" width="18" height="40" rx="7" fill="#26263c"/>
+<ellipse cx="62" cy="190" rx="13" ry="6" fill="#6b3a1e"/><ellipse cx="92" cy="190" rx="13" ry="6" fill="#6b3a1e"/>
+<ellipse cx="77" cy="126" rx="40" ry="40" fill="#2c3e66"/><path d="M77 90l-10 40h20z" fill="#f1ece2"/>
+<path d="M38 140q39 14 78 0v10q-39 14-78 0z" fill="#b3122e"/>
+<path d="M44 112q-16 18-14 40" stroke="#2c3e66" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="31" cy="154" r="7" fill="#f2c6a0"/>
+<g class="wave"><path d="M110 110q20-8 24-32" stroke="#2c3e66" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="135" cy="74" r="8" fill="#f2c6a0"/></g>
+<path d="M56 90h42l-21 18z" fill="#c8102e"/><circle cx="77" cy="94" r="4" fill="#8e0b20"/>
+<circle cx="77" cy="64" r="26" fill="#f2c6a0"/>
+<path d="M51 64c0 34 26 38 26 38s26-4 26-38c-5 10-13 9-16 6-6-4-14-4-20 0-3 3-11 4-16-6z" fill="#3b3430"/>
+<path d="M64 76q6-6 13-2 7-4 13 2-6 4-13 1-7 3-13-1z" fill="#2a2421"/>
+<path d="M70 82l-16 6" stroke="#5a2e17" stroke-width="3.5" stroke-linecap="round"/><path d="M48 80h10v10a5 5 0 0 1-10 0z" fill="#5a2e17"/>
+<g class="smk" fill="#e8e2d6"><circle cx="52" cy="76" r="4"/><circle cx="52" cy="76" r="4"/><circle cx="52" cy="76" r="4"/></g>
+<path d="M62 60q4-4 8 0M84 60q4-4 8 0" stroke="#3b1a0a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<circle cx="61" cy="68" r="5" fill="#e98a8a" opacity=".6"/><circle cx="93" cy="68" r="5" fill="#e98a8a" opacity=".6"/>
+<ellipse cx="77" cy="69" rx="5" ry="4" fill="#e0a07c"/><path d="M58 52q3 3 0 6M95 54q-2 3 1 5" stroke="#3b3430" stroke-width="2" opacity=".5" fill="none"/>
+<ellipse cx="77" cy="44" rx="31" ry="8" fill="#141414"/><ellipse cx="77" cy="40" rx="27" ry="11" fill="#1f1f1f"/><path d="M77 29v-5" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+</svg>`;
+const paint=()=>{for(const c of grid.querySelectorAll(".cell")){const d=+c.dataset.d;c.classList.toggle('open',opened.has(d));c.classList.toggle('locked',!can(d)&&!opened.has(d));
+  c.classList.toggle('today',d===today&&!opened.has(d))}
+  $('count').innerHTML=`<b>${opened.size}</b> de 24 premios descubiertos`;$('cheat').checked=cheat};
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)};
+let ac;const jingle=big=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const notes=big?[523,659,784,1047,1319,1568]:[659,784,988,1319];
+  notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.55)})}catch(e){}};
+const rumbleSnd=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+  o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.linearRampToValueAtTime(260,t+.5);g.gain.setValueAtTime(.04,t);g.gain.linearRampToValueAtTime(0,t+.55);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.6)}catch(e){}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fx=$('fx'),fc=fx.getContext('2d');let parts=[],raf=0;
+const burst=(x,y,n)=>{const cs=['#f2c14e','#e63950','#fff4dc','#3a9d5d','#7fd3ff','#ff9ec4'];
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=4+Math.random()*10;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,
+  r:4+Math.random()*6,c:cs[i%cs.length],rot:Math.random()*6,vr:(Math.random()-.5)*.4,s:Math.random()<.3?'star':'rect',life:140+Math.random()*80})}
+  if(!raf)raf=requestAnimationFrame(tick)};
+const tick=()=>{const w=fx.width=innerWidth*devicePixelRatio,h=fx.height=innerHeight*devicePixelRatio;fc.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);fc.clearRect(0,0,w,h);
+  parts=parts.filter(p=>p.life-->0&&p.y<innerHeight+40);for(const p of parts){p.vy+=.25;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+  fc.save();fc.translate(p.x,p.y);fc.rotate(p.rot);fc.globalAlpha=Math.min(1,p.life/40);fc.fillStyle=p.c;
+  if(p.s==='star'){fc.beginPath();for(let k=0;k<10;k++){const rr=k%2?p.r*.45:p.r*1.2,an=k*Math.PI/5;fc.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}fc.fill()}
+  else fc.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);fc.restore()}
+  raf=parts.length?requestAnimationFrame(tick):0};
+const show=(d,party)=>{const p=P[d-1];$('pimg').innerHTML=S[p[1]](p[2],p[3]);$('pday').textContent=`Día ${d} de diciembre`;$('pname').textContent=p[4];$('pdesc').textContent=p[5];
+  const ov=$('ov');ov.classList.remove('show');void ov.offsetWidth;ov.classList.add('show');setTimeout(()=>$('close').focus(),50);
+  if(party&&!reduce){const cx=innerWidth/2,cy=innerHeight*.4;burst(cx,cy,d===24?260:150);setTimeout(()=>{burst(cx*.35,cy*1.3,60);burst(cx*1.65,cy*1.3,60)},350)}};
+let busy=false,last=null;
+grid.addEventListener('click',e=>{const b=e.target.closest('.door');if(!b||busy)return;const c=b.parentNode,d=+c.dataset.d;last=b;
+  if(opened.has(d)){show(d,false);return}
+  if(!can(d)){c.classList.remove('nope');void c.offsetWidth;c.classList.add('nope');
+    toast(today?`Paciencia: esta puerta se abre el ${d} de diciembre`:`El calendario empieza el 1 de diciembre`);return}
+  busy=true;c.classList.add('rumble');rumbleSnd();
+  setTimeout(()=>{c.classList.remove('rumble');opened.add(d);save();paint();jingle(d===24);const o=$('olz');o.classList.remove('cheer');void o.getBoundingClientRect();o.classList.add('cheer');
+    if(!reduce){const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,40)}
+    setTimeout(()=>{show(d,true);busy=false},reduce?0:650)},reduce?0:560)});
+const close=()=>{$('ov').classList.remove('show');last&&last.focus()};
+$('close').onclick=close;$('ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('show'))close()});
+$('cheat').onchange=e=>{cheat=e.target.checked;save();paint()};
+let armed=false;$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{armed=false;$('reset').textContent='Cerrar todas las puertas'},3000);return}
+  armed=false;$('reset').textContent='Cerrar todas las puertas';opened.clear();save();paint();toast('Puertas cerradas. ¡A empezar de nuevo!')};
+paint();
+const sn=$('snow'),sc=sn.getContext('2d');let flakes=[];
+const size=()=>{sn.width=innerWidth*devicePixelRatio;sn.height=innerHeight*devicePixelRatio;sc.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  flakes=Array.from({length:Math.min(140,innerWidth/8|0)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.8+Math.random()*2.6,v:.3+Math.random()*1,w:Math.random()*6}))};
+const snow=()=>{sc.clearRect(0,0,innerWidth,innerHeight);sc.fillStyle='rgba(255,255,255,.8)';
+  for(const f of flakes){f.y+=f.v;f.w+=.01;f.x+=Math.sin(f.w)*.4;if(f.y>innerHeight+4){f.y=-4;f.x=Math.random()*innerWidth}sc.beginPath();sc.arc(f.x,f.y,f.r,0,7);sc.fill()}
+  requestAnimationFrame(snow)};
+size();addEventListener('resize',size);if(!reduce)snow();
+}
+</script>
+</body>
+</html>
